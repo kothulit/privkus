@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -7,6 +8,7 @@ public class PlayerInteractor : MonoBehaviour
     [SerializeField] private float distance = 2.0f;
 
     InputAction interact;
+    Interactable current;
 
     private void Awake()
     {
@@ -21,25 +23,50 @@ public class PlayerInteractor : MonoBehaviour
     private void OnDisable()
     {
         interact.Disable();
+        SetCurrent(null);
     }
 
     private void Update()
     {
-        if (!interact.WasPressedThisFrame())
-        {
-            return;
-        }
+        UpdateHighlight();
+        if (interact.WasPressedThisFrame() && current != null)
+            current.Interact();
+    }
 
+    void UpdateHighlight()
+    {
+        Interactable found = null;
         var ray = new Ray(cameraTransform.position, cameraTransform.forward);
-        if (!Physics.Raycast(ray, out var hit, distance))
+        var hits = Physics.RaycastAll(ray, distance);
+        var closest = float.PositiveInfinity;
+        var hasHit = false;
+        RaycastHit chosen = default;
+
+        foreach (RaycastHit hit in hits)
         {
-            return;
+            if (hit.collider.transform == transform || hit.collider.transform.IsChildOf(transform))
+                continue;
+            if (hit.distance >= closest)
+                continue;
+
+            closest = hit.distance;
+            chosen = hit;
+            hasHit = true;
         }
 
-        var interactable = hit.collider.GetComponentInParent<Interactable>();
-        if (interactable != null)
-        {
-            interactable.Interact();
-        }
+        if (hasHit)
+            found = chosen.collider.GetComponentInParent<Interactable>();
+        SetCurrent(found);
+    }
+
+    void SetCurrent(Interactable next)
+    {
+        if (current == next)
+            return;
+        if (current != null)
+            current.SetHighlighted(false);
+        current = next;
+        if (current != null)
+            current.SetHighlighted(true);
     }
 }
