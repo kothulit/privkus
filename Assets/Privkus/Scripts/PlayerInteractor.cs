@@ -6,7 +6,9 @@ public class PlayerInteractor : MonoBehaviour
 {
     [SerializeField] private Transform cameraTransform;
     [SerializeField] private float distance = 2.0f;
+    [SerializeField] private Transform holdPoint;
 
+    CarriableItem held;
     InputAction interact;
     Interactable current;
 
@@ -25,12 +27,11 @@ public class PlayerInteractor : MonoBehaviour
         interact.Disable();
         SetCurrent(null);
     }
-
     private void Update()
     {
         UpdateHighlight();
         if (interact.WasPressedThisFrame() && current != null)
-            current.Interact();
+            TryInteract(current);
     }
 
     void UpdateHighlight()
@@ -56,6 +57,8 @@ public class PlayerInteractor : MonoBehaviour
 
         if (hasHit)
             found = chosen.collider.GetComponentInParent<Interactable>();
+        if (found != null && !CanFocus(found))
+            found = null;
         SetCurrent(found);
     }
 
@@ -68,5 +71,36 @@ public class PlayerInteractor : MonoBehaviour
         current = next;
         if (current != null)
             current.SetHighlighted(true);
+    }
+    void TryInteract(Interactable target)
+    {
+        var item = target.GetComponent<CarriableItem>();
+        if (item != null)
+        {
+            if (held != null)
+                return;
+            item.PickUp(holdPoint);
+            held = item;
+            return;
+        }
+        var point = target.GetComponent<PlacePoint>();
+        if (point != null)
+        {
+            if (held != null && point.CanPlace)
+            {
+                point.Place(held);
+                held = null;
+            }
+            return;
+        }
+        target.Interact();
+    }
+
+    bool CanFocus(Interactable candidate)
+    {
+        var point = candidate.GetComponent<PlacePoint>();
+        if (point == null)
+            return true;
+        return held != null && point.CanPlace;
     }
 }

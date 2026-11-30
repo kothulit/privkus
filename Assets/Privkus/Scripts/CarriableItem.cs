@@ -1,0 +1,41 @@
+using UnityEngine;
+
+public class CarriableItem : MonoBehaviour
+{
+    Collider[] colliders;
+    PlacePoint seat;
+
+    private void Awake()
+    {
+        colliders = GetComponentsInChildren<Collider>();
+    }
+
+    public void PickUp(Transform holdPoint)
+    {
+        if (seat != null)
+        {
+            seat.Release(this);
+            seat = null;
+        }
+
+        Interactable interactable = GetComponent<Interactable>();
+        if (interactable != null)
+            interactable.SetHighlighted(false);
+        foreach (var collider in colliders)
+            collider.enabled = false;
+        transform.SetParent(holdPoint, true);
+        transform.localPosition = Vector3.zero;
+        transform.localRotation = Quaternion.identity;
+    }
+
+    public void PlaceAt(Transform anchor, PlacePoint point)
+    {
+        seat = point;
+        foreach (var collider in colliders)
+            collider.enabled = true;
+        transform.SetParent(anchor, true);
+        transform.localPosition = Vector3.zero;
+        transform.localRotation = Quaternion.identity;
+    }
+}
+        
