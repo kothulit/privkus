@@ -538,8 +538,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlacePoint
   slot: {fileID: 1619132150}
-  kind: 0
-  allowed: 1
+  kind: 1
+  allowed: 0
 --- !u!65 &354837249
 BoxCollider:
   m_ObjectHideFlags: 0

@@ -32,4 +32,9 @@ public class PlacePoint : MonoBehaviour
     {
         if (occupant == item) occupant = null;
     }
+
+    public void SetAllowed(bool value)
+    {
+        allowed = value;
+    }
 }

@@ -9,6 +9,8 @@ public class Interactable : MonoBehaviour
     private MaterialPropertyBlock block;
 
     private bool hilighted;
+    bool available = true;
+    public bool Available => available;
 
     private void Awake()
     {
@@ -41,5 +43,14 @@ public class Interactable : MonoBehaviour
     public void Interact()
     {
         Debug.Log($"Взаимодействие с:{name}");
+    }
+
+    public void SetAvailable(bool value)
+    {
+        if (available == value)
+            return;
+        available = value;
+        if (!value)
+            SetHighlighted(false);
     }
 }
