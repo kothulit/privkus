@@ -19,6 +19,19 @@ public class StoryFlow : MonoBehaviour
     const float TitleSeconds = 3f;
     const float QuoteSeconds = 5f;
     const float FadeSeconds = 1f;
+    const string HotDogTitle = "Женщина 40–60 лет — Хот-дог";
+    const string HotDogCard =
+        "1. Взять булочку. Булочка на столе.\n" +
+        "2. Положить её на поднос.\n" +
+        "3. Положить сосиску на булочку. Готовая сосиска в микроволновке.\n" +
+        "4. Добавить соус. Кетчуп в холодильнике. Горчица в шкафу.\n" +
+        "5. Залить масло во фритюр. Подсолнечное масло в нижнем шкафчике.\n" +
+        "6. Бросить картошку во фритюр и забрать через 5 секунд на поднос. Замороженная картошка в холодильнике.";
+    const string CakeTitle = "Мужчина 20–40 лет: Пирожное с кремом и вишенкой";
+    const string CakeCard =
+        "1. Основа на поднос. Кекс в шкафу.\n" +
+        "2. Крем. Взбитые сливки в холодильнике.\n" +
+        "3. Вишенка сверху. Вишня в холодильнике.";
 
     [SerializeField] bool showStory;
     [SerializeField] Camera playerCamera;
@@ -31,6 +44,16 @@ public class StoryFlow : MonoBehaviour
     {
         if (orderScreen != null)
             orderScreen.Show(title, card);
+    }
+
+    public void ShowHotDogOrder()
+    {
+        SetOrder(HotDogTitle, HotDogCard);
+    }
+
+    public void ShowCakeOrder()
+    {
+        SetOrder(CakeTitle, CakeCard);
     }
 
     PlayerController controller;
@@ -160,6 +183,12 @@ public class StoryFlow : MonoBehaviour
                 GameCursor.UseGameplay();
                 break;
             case StoryBlock.Kitchen:
+                screens.Hide();
+                ShowHotDogOrder();
+                SetGameplay(cover.color.a <= 0f);
+                GameCursor.UseGameplay();
+                UseCamera(playerCamera);
+                break;
             case StoryBlock.Hangar:
                 screens.Hide();
                 SetGameplay(cover.color.a <= 0f);
