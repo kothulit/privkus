@@ -87,6 +87,7 @@ public class PlayerInteractor : MonoBehaviour
             held = item;
             if (stages != null)
                 stages.NotifyPickedUp(item);
+            NotifyOrderAction();
             return;
         }
         var point = target.GetComponent<PlacePoint>();
@@ -98,10 +99,18 @@ public class PlayerInteractor : MonoBehaviour
                 held = null;
                 if (stages != null)
                     stages.NotifyPlaced(point);
+                NotifyOrderAction();
             }
             return;
         }
         target.Interact();
+    }
+
+    void NotifyOrderAction()
+    {
+        var story = FindAnyObjectByType<StoryFlow>();
+        if (story != null)
+            story.NotifyOrderAction();
     }
 
     bool CanFocus(Interactable candidate)

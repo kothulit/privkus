@@ -19,6 +19,7 @@ public class StoryFlow : MonoBehaviour
     const float TitleSeconds = 3f;
     const float QuoteSeconds = 5f;
     const float FadeSeconds = 1f;
+    const float IdleSeconds = 15f;
     const string HotDogTitle = "Женщина 40–60 лет — Хот-дог";
     const string HotDogCard =
         "1. Взять булочку. Булочка на столе.\n" +
@@ -51,6 +52,41 @@ public class StoryFlow : MonoBehaviour
         SetOrder(HotDogTitle, HotDogCard);
     }
 
+    public void NotifyOrderAction()
+    {
+        if (!watchIdle || barks >= 2)
+            return;
+
+        idle = 0f;
+    }
+
+    void BeginHotDogHints()
+    {
+        if (screens == null)
+            screens = GetComponent<TextScreens>();
+
+        barks = 0;
+        idle = 0f;
+        watchIdle = true;
+        screens.ShowControlHint();
+    }
+
+    void AdvanceIdle(float seconds)
+    {
+        if (!watchIdle || barks >= 2)
+            return;
+
+        idle += seconds;
+        if (idle < IdleSeconds)
+            return;
+
+        idle = 0f;
+        barks++;
+        screens.ShowControlHint();
+        if (barks >= 2)
+            watchIdle = false;
+    }
+
     public void ShowCakeOrder()
     {
         SetOrder(CakeTitle, CakeCard);
@@ -66,6 +102,9 @@ public class StoryFlow : MonoBehaviour
     float fadeElapsed;
     bool closing;
     bool opening;
+    int barks;
+    float idle;
+    bool watchIdle;
 
     void Awake()
     {
@@ -125,6 +164,12 @@ public class StoryFlow : MonoBehaviour
 
     void Update()
     {
+        AdvanceFade();
+        AdvanceIdle(Time.deltaTime);
+    }
+
+    void AdvanceFade()
+    {
         if (!closing && !opening)
             return;
 
@@ -163,6 +208,7 @@ public class StoryFlow : MonoBehaviour
         }
 
         Current = block;
+        watchIdle = false;
         switch (block)
         {
             case StoryBlock.AgeGate:
@@ -185,7 +231,7 @@ public class StoryFlow : MonoBehaviour
             case StoryBlock.Kitchen:
                 screens.Hide();
                 ShowHotDogOrder();
-                screens.ShowControlHint();
+                BeginHotDogHints();
                 SetGameplay(cover.color.a <= 0f);
                 GameCursor.UseGameplay();
                 UseCamera(playerCamera);
