@@ -23,8 +23,15 @@ public class StoryFlow : MonoBehaviour
     [SerializeField] bool showStory;
     [SerializeField] Camera playerCamera;
     [SerializeField] Camera stationCamera;
+    [SerializeField] OrderScreen orderScreen;
 
     public StoryBlock Current { get; private set; }
+
+    public void SetOrder(string title, string card)
+    {
+        if (orderScreen != null)
+            orderScreen.Show(title, card);
+    }
 
     PlayerController controller;
     PlayerInteractor interactor;
