@@ -1,9 +1,19 @@
 using UnityEngine;
 
+public enum ItemVariant
+{
+    Standard,
+    Alternative
+}
+
 public class CarriableItem : MonoBehaviour
 {
+    [SerializeField] ItemVariant variant;
+
     Collider[] colliders;
     PlacePoint seat;
+
+    public ItemVariant Variant => variant;
 
     private void Awake()
     {
