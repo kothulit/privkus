@@ -30,7 +30,7 @@ public class CarriableItem : MonoBehaviour
 
         Interactable interactable = GetComponent<Interactable>();
         if (interactable != null)
-            interactable.SetHighlighted(false);
+            interactable.SetCarried(true);
         foreach (var collider in colliders)
             collider.enabled = false;
         transform.SetParent(holdPoint, true);
@@ -41,6 +41,9 @@ public class CarriableItem : MonoBehaviour
     public void PlaceAt(Transform anchor, PlacePoint point)
     {
         seat = point;
+        Interactable interactable = GetComponent<Interactable>();
+        if (interactable != null)
+            interactable.SetCarried(false);
         foreach (var collider in colliders)
             collider.enabled = true;
         transform.SetParent(anchor, true);
