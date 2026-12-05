@@ -185,6 +185,7 @@ public class StoryFlow : MonoBehaviour
             case StoryBlock.Kitchen:
                 screens.Hide();
                 ShowHotDogOrder();
+                screens.ShowControlHint();
                 SetGameplay(cover.color.a <= 0f);
                 GameCursor.UseGameplay();
                 UseCamera(playerCamera);

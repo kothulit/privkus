@@ -33,6 +33,10 @@ public class TextScreens : MonoBehaviour
     Image tabletImage;
     Text consoleText;
     bool built;
+    float hintLeft;
+
+    public const string ControlHint = "AWSD - перемещение. E - использовать";
+    const float HintSeconds = 5f;
 
     public void Build(UnityEngine.Events.UnityAction confirm, UnityEngine.Events.UnityAction exit)
     {
@@ -53,6 +57,38 @@ public class TextScreens : MonoBehaviour
         BuildTablet(font);
         PrepareConsole(font);
         Hide();
+    }
+
+    void Update()
+    {
+        AdvanceHint(Time.deltaTime);
+    }
+
+    void AdvanceHint(float seconds)
+    {
+        if (hintLeft <= 0f)
+            return;
+
+        hintLeft -= seconds;
+        if (hintLeft > 0f)
+            return;
+
+        hintLeft = 0f;
+        if (hintRoot != null && hintText != null && hintText.text == ControlHint)
+        {
+            hintRoot.SetActive(false);
+            if (Current == TextScreenKind.Hint)
+            {
+                Current = TextScreenKind.None;
+                Message = "";
+            }
+        }
+    }
+
+    public void ShowControlHint()
+    {
+        ShowHint(ControlHint);
+        hintLeft = HintSeconds;
     }
 
     public void ShowWarning(string message)
@@ -116,6 +152,7 @@ public class TextScreens : MonoBehaviour
         Current = TextScreenKind.None;
         Message = "";
         HasPicture = false;
+        hintLeft = 0f;
         if (fullScreen != null)
             fullScreen.SetActive(false);
         HideOverlays();
