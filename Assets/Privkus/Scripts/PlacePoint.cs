@@ -21,6 +21,11 @@ public class PlacePoint : MonoBehaviour
     public PlaceKind Kind => kind;
     public bool CanPlace => allowed && occupant == null;
 
+    public void SetAllowed(bool value)
+    {
+        allowed = value;
+    }
+
     public void Place(CarriableItem item)
     {
         occupant = item;

@@ -7,6 +7,7 @@ public class PlayerInteractor : MonoBehaviour
     [SerializeField] private Transform cameraTransform;
     [SerializeField] private float distance = 2.0f;
     [SerializeField] private Transform holdPoint;
+    [SerializeField] StageSequence stages;
 
     CarriableItem held;
     InputAction interact;
@@ -74,6 +75,9 @@ public class PlayerInteractor : MonoBehaviour
     }
     void TryInteract(Interactable target)
     {
+        if (!target.Available)
+            return;
+
         var item = target.GetComponent<CarriableItem>();
         if (item != null)
         {
@@ -81,6 +85,8 @@ public class PlayerInteractor : MonoBehaviour
                 return;
             item.PickUp(holdPoint);
             held = item;
+            if (stages != null)
+                stages.NotifyPickedUp(item);
             return;
         }
         var point = target.GetComponent<PlacePoint>();
@@ -90,6 +96,8 @@ public class PlayerInteractor : MonoBehaviour
             {
                 point.Place(held);
                 held = null;
+                if (stages != null)
+                    stages.NotifyPlaced(point);
             }
             return;
         }
@@ -98,6 +106,9 @@ public class PlayerInteractor : MonoBehaviour
 
     bool CanFocus(Interactable candidate)
     {
+        if (!candidate.Available)
+            return false;
+
         var point = candidate.GetComponent<PlacePoint>();
         if (point == null)
             return true;

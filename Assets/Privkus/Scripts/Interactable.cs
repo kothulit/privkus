@@ -9,6 +9,19 @@ public class Interactable : MonoBehaviour
     private MaterialPropertyBlock block;
 
     private bool hilighted;
+    bool available = true;
+
+    public bool Available => available;
+
+    public void SetAvailable(bool value)
+    {
+        if (available == value)
+            return;
+
+        available = value;
+        if (!value)
+            SetHighlighted(false);
+    }
 
     private void Awake()
     {
