@@ -1,7 +1,5 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 public enum StoryBlock
@@ -30,11 +28,8 @@ public class StoryFlow : MonoBehaviour
 
     PlayerController controller;
     PlayerInteractor interactor;
-    GameObject panel;
+    TextScreens screens;
     Image cover;
-    Text label;
-    GameObject confirmButton;
-    GameObject exitButton;
     Coroutine timer;
     StoryBlock nextBlock;
     float fadeFrom;
@@ -50,7 +45,11 @@ public class StoryFlow : MonoBehaviour
 
         controller = player.GetComponent<PlayerController>();
         interactor = player.GetComponent<PlayerInteractor>();
-        BuildUi();
+        screens = GetComponent<TextScreens>();
+        if (screens == null)
+            screens = gameObject.AddComponent<TextScreens>();
+        screens.Build(ConfirmAge, ExitGame);
+        BuildFade();
     }
 
     void Start()
@@ -137,31 +136,31 @@ public class StoryFlow : MonoBehaviour
         switch (block)
         {
             case StoryBlock.AgeGate:
-                Present("Игра предназначена для лиц старше 18 лет", true);
+                screens.ShowWarning("Игра предназначена для лиц старше 18 лет");
                 SetGameplay(false);
                 GameCursor.UseAgeGate();
                 break;
             case StoryBlock.FirstStation:
             case StoryBlock.SecondStation:
-                panel.SetActive(false);
+                screens.Hide();
                 SetGameplay(false);
                 GameCursor.UseGameplay();
                 UseCamera(stationCamera);
                 break;
             case StoryBlock.Title:
-                Present("Привкус", false);
+                screens.ShowTitle("Привкус");
                 SetGameplay(false);
                 GameCursor.UseGameplay();
                 break;
             case StoryBlock.Kitchen:
             case StoryBlock.Hangar:
-                panel.SetActive(false);
+                screens.Hide();
                 SetGameplay(cover.color.a <= 0f);
                 GameCursor.UseGameplay();
                 UseCamera(playerCamera);
                 break;
             case StoryBlock.Quotes:
-                Present("Человек не станет дойной коровой.", false);
+                screens.ShowQuote("Человек не станет дойной коровой.");
                 SetGameplay(false);
                 GameCursor.UseGameplay();
                 break;
@@ -206,7 +205,7 @@ public class StoryFlow : MonoBehaviour
     IEnumerator PlayQuotes()
     {
         yield return new WaitForSeconds(QuoteSeconds);
-        Present("Когда человек становится товаром, у него не спрашивают, чего он хочет.", false);
+        screens.ShowQuote("Когда человек становится товаром, у него не спрашивают, чего он хочет.");
         yield return new WaitForSeconds(QuoteSeconds);
         timer = null;
     }
@@ -216,14 +215,6 @@ public class StoryFlow : MonoBehaviour
         var color = cover.color;
         color.a = alpha;
         cover.color = color;
-    }
-
-    void Present(string message, bool ageChoices)
-    {
-        panel.SetActive(true);
-        label.text = message;
-        confirmButton.SetActive(ageChoices);
-        exitButton.SetActive(ageChoices);
     }
 
     void UseCamera(Camera active)
@@ -257,86 +248,27 @@ public class StoryFlow : MonoBehaviour
             interactor.enabled = enabled;
     }
 
-    void BuildUi()
+    void BuildFade()
     {
-        if (FindAnyObjectByType<EventSystem>() == null)
-        {
-            var eventSystem = new GameObject("EventSystem");
-            eventSystem.AddComponent<EventSystem>();
-            eventSystem.AddComponent<InputSystemUIInputModule>();
-        }
-
-        var canvasObject = new GameObject("StoryCanvas");
+        var canvasObject = new GameObject("FadeCanvas");
         canvasObject.transform.SetParent(transform, false);
         var canvas = canvasObject.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = 100;
         var scaler = canvasObject.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         canvasObject.AddComponent<GraphicRaycaster>();
 
-        panel = CreateStretch("Panel", canvasObject.transform);
-        var background = panel.AddComponent<Image>();
-        background.color = Color.black;
-
-        var font = Font.CreateDynamicFontFromOSFont("Arial", 64);
-        var labelObject = CreateStretch("Label", panel.transform);
-        var labelRect = labelObject.GetComponent<RectTransform>();
-        labelRect.offsetMin = new Vector2(160f, 280f);
-        labelRect.offsetMax = new Vector2(-160f, -160f);
-        label = labelObject.AddComponent<Text>();
-        label.font = font;
-        label.fontSize = 64;
-        label.alignment = TextAnchor.MiddleCenter;
-        label.color = Color.white;
-        label.horizontalOverflow = HorizontalWrapMode.Wrap;
-        label.verticalOverflow = VerticalWrapMode.Overflow;
-
-        confirmButton = CreateButton("Мне есть 18", font, new Vector2(0f, 220f), ConfirmAge);
-        exitButton = CreateButton("Выйти", font, new Vector2(0f, 100f), ExitGame);
-        panel.SetActive(false);
-
-        var fadeObject = CreateStretch("Fade", canvasObject.transform);
-        cover = fadeObject.AddComponent<Image>();
-        cover.color = new Color(0f, 0f, 0f, 0f);
-        cover.raycastTarget = false;
-    }
-
-    GameObject CreateButton(string caption, Font font, Vector2 position, UnityEngine.Events.UnityAction action)
-    {
-        var buttonObject = new GameObject(caption);
-        buttonObject.transform.SetParent(panel.transform, false);
-        var rect = buttonObject.AddComponent<RectTransform>();
-        rect.anchorMin = new Vector2(0.5f, 0f);
-        rect.anchorMax = new Vector2(0.5f, 0f);
-        rect.pivot = new Vector2(0.5f, 0f);
-        rect.sizeDelta = new Vector2(520f, 80f);
-        rect.anchoredPosition = position;
-        var image = buttonObject.AddComponent<Image>();
-        image.color = new Color(0.15f, 0.15f, 0.15f);
-        var button = buttonObject.AddComponent<Button>();
-        button.targetGraphic = image;
-        button.onClick.AddListener(action);
-
-        var textObject = CreateStretch("Text", buttonObject.transform);
-        var text = textObject.AddComponent<Text>();
-        text.font = font;
-        text.fontSize = 36;
-        text.alignment = TextAnchor.MiddleCenter;
-        text.color = Color.white;
-        text.text = caption;
-        return buttonObject;
-    }
-
-    static GameObject CreateStretch(string name, Transform parent)
-    {
-        var item = new GameObject(name);
-        item.transform.SetParent(parent, false);
-        var rect = item.AddComponent<RectTransform>();
+        var fadeObject = new GameObject("Fade");
+        fadeObject.transform.SetParent(canvasObject.transform, false);
+        var rect = fadeObject.AddComponent<RectTransform>();
         rect.anchorMin = Vector2.zero;
         rect.anchorMax = Vector2.one;
         rect.offsetMin = Vector2.zero;
         rect.offsetMax = Vector2.zero;
-        return item;
+        cover = fadeObject.AddComponent<Image>();
+        cover.color = new Color(0f, 0f, 0f, 0f);
+        cover.raycastTarget = false;
     }
 }
