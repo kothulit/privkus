@@ -20,18 +20,27 @@ public class StoryFlow : MonoBehaviour
     const float StationSeconds = 3f;
     const float TitleSeconds = 3f;
     const float QuoteSeconds = 5f;
+    const float FadeSeconds = 1f;
 
     [SerializeField] bool showStory;
+    [SerializeField] Camera playerCamera;
+    [SerializeField] Camera stationCamera;
 
     public StoryBlock Current { get; private set; }
 
     PlayerController controller;
     PlayerInteractor interactor;
     GameObject panel;
+    Image cover;
     Text label;
     GameObject confirmButton;
     GameObject exitButton;
-    Coroutine routine;
+    Coroutine timer;
+    StoryBlock nextBlock;
+    float fadeFrom;
+    float fadeElapsed;
+    bool closing;
+    bool opening;
 
     void Awake()
     {
@@ -47,23 +56,23 @@ public class StoryFlow : MonoBehaviour
     void Start()
     {
         if (showStory)
-            Show(StoryBlock.AgeGate);
+            Enter(StoryBlock.AgeGate);
         else
-            Show(StoryBlock.Kitchen);
+            Enter(StoryBlock.Kitchen);
     }
 
     public void CompleteCurrent()
     {
-        if (Current == StoryBlock.Quotes)
+        if (Current == StoryBlock.Quotes || closing || opening)
             return;
 
-        Show(Current + 1);
+        BeginTransition(Current + 1);
     }
 
     public void ConfirmAge()
     {
-        if (Current == StoryBlock.AgeGate)
-            Show(StoryBlock.FirstStation);
+        if (Current == StoryBlock.AgeGate && !closing && !opening)
+            BeginTransition(StoryBlock.FirstStation);
     }
 
     public void ExitGame()
@@ -74,10 +83,55 @@ public class StoryFlow : MonoBehaviour
 #endif
     }
 
-    void Show(StoryBlock block)
+    void BeginTransition(StoryBlock block)
     {
-        if (routine != null)
-            StopCoroutine(routine);
+        nextBlock = block;
+        fadeFrom = cover.color.a;
+        fadeElapsed = 0f;
+        closing = true;
+        opening = false;
+        SetGameplay(false);
+        cover.raycastTarget = true;
+    }
+
+    void Update()
+    {
+        if (!closing && !opening)
+            return;
+
+        fadeElapsed += Time.deltaTime;
+        var t = Mathf.Clamp01(fadeElapsed / FadeSeconds);
+        if (closing)
+        {
+            SetCoverAlpha(Mathf.Lerp(fadeFrom, 1f, t));
+            if (t < 1f)
+                return;
+
+            Apply(nextBlock, false);
+            fadeElapsed = 0f;
+            closing = false;
+            opening = true;
+            return;
+        }
+
+        SetCoverAlpha(Mathf.Lerp(1f, 0f, t));
+        if (t < 1f)
+            return;
+
+        cover.raycastTarget = false;
+        opening = false;
+        if (nextBlock == StoryBlock.Kitchen || nextBlock == StoryBlock.Hangar)
+            SetGameplay(true);
+        StartBlockTimer(nextBlock);
+    }
+
+    void Apply(StoryBlock block, bool startTimer)
+    {
+        if (timer != null)
+        {
+            StopCoroutine(timer);
+            timer = null;
+        }
 
         Current = block;
         switch (block)
@@ -89,27 +143,55 @@ public class StoryFlow : MonoBehaviour
                 break;
             case StoryBlock.FirstStation:
             case StoryBlock.SecondStation:
-                Present("", false);
+                panel.SetActive(false);
                 SetGameplay(false);
                 GameCursor.UseGameplay();
-                routine = StartCoroutine(AdvanceAfter(StationSeconds));
+                UseCamera(stationCamera);
                 break;
             case StoryBlock.Title:
                 Present("Привкус", false);
                 SetGameplay(false);
                 GameCursor.UseGameplay();
-                routine = StartCoroutine(AdvanceAfter(TitleSeconds));
                 break;
             case StoryBlock.Kitchen:
             case StoryBlock.Hangar:
                 panel.SetActive(false);
-                SetGameplay(true);
+                SetGameplay(cover.color.a <= 0f);
                 GameCursor.UseGameplay();
+                UseCamera(playerCamera);
                 break;
             case StoryBlock.Quotes:
+                Present("Человек не станет дойной коровой.", false);
                 SetGameplay(false);
                 GameCursor.UseGameplay();
-                routine = StartCoroutine(PlayQuotes());
+                break;
+        }
+
+        if (startTimer)
+            StartBlockTimer(block);
+    }
+
+    void Enter(StoryBlock block)
+    {
+        Apply(block, true);
+    }
+
+    void StartBlockTimer(StoryBlock block)
+    {
+        if (timer != null)
+            return;
+
+        switch (block)
+        {
+            case StoryBlock.FirstStation:
+            case StoryBlock.SecondStation:
+                timer = StartCoroutine(AdvanceAfter(StationSeconds));
+                break;
+            case StoryBlock.Title:
+                timer = StartCoroutine(AdvanceAfter(TitleSeconds));
+                break;
+            case StoryBlock.Quotes:
+                timer = StartCoroutine(PlayQuotes());
                 break;
         }
     }
@@ -117,17 +199,23 @@ public class StoryFlow : MonoBehaviour
     IEnumerator AdvanceAfter(float seconds)
     {
         yield return new WaitForSeconds(seconds);
-        routine = null;
+        timer = null;
         CompleteCurrent();
     }
 
     IEnumerator PlayQuotes()
     {
-        Present("Человек не станет дойной коровой.", false);
         yield return new WaitForSeconds(QuoteSeconds);
         Present("Когда человек становится товаром, у него не спрашивают, чего он хочет.", false);
         yield return new WaitForSeconds(QuoteSeconds);
-        routine = null;
+        timer = null;
+    }
+
+    void SetCoverAlpha(float alpha)
+    {
+        var color = cover.color;
+        color.a = alpha;
+        cover.color = color;
     }
 
     void Present(string message, bool ageChoices)
@@ -136,6 +224,29 @@ public class StoryFlow : MonoBehaviour
         label.text = message;
         confirmButton.SetActive(ageChoices);
         exitButton.SetActive(ageChoices);
+    }
+
+    void UseCamera(Camera active)
+    {
+        SetCameraActive(playerCamera, active == playerCamera);
+        SetCameraActive(stationCamera, active == stationCamera);
+    }
+
+    void SetCameraActive(Camera camera, bool active)
+    {
+        if (camera == null)
+            return;
+
+        if (camera == playerCamera)
+        {
+            camera.enabled = active;
+            var listener = camera.GetComponent<AudioListener>();
+            if (listener != null)
+                listener.enabled = active;
+            return;
+        }
+
+        camera.gameObject.SetActive(active);
     }
 
     void SetGameplay(bool enabled)
@@ -184,6 +295,11 @@ public class StoryFlow : MonoBehaviour
         confirmButton = CreateButton("Мне есть 18", font, new Vector2(0f, 220f), ConfirmAge);
         exitButton = CreateButton("Выйти", font, new Vector2(0f, 100f), ExitGame);
         panel.SetActive(false);
+
+        var fadeObject = CreateStretch("Fade", canvasObject.transform);
+        cover = fadeObject.AddComponent<Image>();
+        cover.color = new Color(0f, 0f, 0f, 0f);
+        cover.raycastTarget = false;
     }
 
     GameObject CreateButton(string caption, Font font, Vector2 position, UnityEngine.Events.UnityAction action)
