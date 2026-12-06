@@ -11,21 +11,26 @@ public class PlayerInteractor : MonoBehaviour
 
     CarriableItem held;
     InputAction interact;
+    InputAction drop;
     Interactable current;
 
     private void Awake()
     {
-        interact = InputSystem.actions.FindAction("Player/Interact", true);
+        var actions = InputSystem.actions;
+        interact = actions.FindAction("Player/Interact", true);
+        drop = actions.FindAction("Player/Drop", true);
     }
 
     private void OnEnable()
     {
         interact.Enable();
+        drop.Enable();
     }
 
     private void OnDisable()
     {
         interact.Disable();
+        drop.Disable();
         SetCurrent(null);
     }
     private void Update()
@@ -33,6 +38,8 @@ public class PlayerInteractor : MonoBehaviour
         UpdateHighlight();
         if (interact.WasPressedThisFrame() && current != null)
             TryInteract(current);
+        else if (drop.WasPressedThisFrame() && held != null && !AimingAtPlacePoint())
+            DropHeld();
     }
 
     void UpdateHighlight()
@@ -78,6 +85,23 @@ public class PlayerInteractor : MonoBehaviour
         if (!target.Available)
             return;
 
+        var point = target.GetComponent<PlacePoint>();
+        if (held != null && point != null)
+        {
+            if (point.CanPlace)
+            {
+                var placed = held;
+                point.Place(placed);
+                held = null;
+                if (stages != null)
+                    stages.NotifyPlaced(point);
+                NotifyOrderAction();
+                if (point.Kind == PlaceKind.Tray)
+                    NotifyBunPlaced(placed);
+            }
+            return;
+        }
+
         var item = target.GetComponent<CarriableItem>();
         if (item != null)
         {
@@ -90,20 +114,38 @@ public class PlayerInteractor : MonoBehaviour
             NotifyOrderAction();
             return;
         }
-        var point = target.GetComponent<PlacePoint>();
+
         if (point != null)
-        {
-            if (held != null && point.CanPlace)
-            {
-                point.Place(held);
-                held = null;
-                if (stages != null)
-                    stages.NotifyPlaced(point);
-                NotifyOrderAction();
-            }
             return;
-        }
+
         target.Interact();
+    }
+
+    void DropHeld()
+    {
+        var item = held;
+        held = null;
+        SetCurrent(null);
+        item.Drop();
+    }
+
+    bool AimingAtPlacePoint()
+    {
+        if (current == null)
+            return false;
+
+        var point = current.GetComponent<PlacePoint>();
+        return point != null && point.CanPlace;
+    }
+
+    void NotifyBunPlaced(CarriableItem item)
+    {
+        if (item.name != "Bun" && item.name != "MoldyBun")
+            return;
+
+        var story = FindAnyObjectByType<StoryFlow>();
+        if (story != null)
+            story.CommitBunChoice();
     }
 
     void NotifyOrderAction()

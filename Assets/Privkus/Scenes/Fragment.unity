@@ -1409,6 +1409,37 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 121644171}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &126918850
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 126918851}
+  m_Layer: 0
+  m_Name: Slot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &126918851
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 126918850}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.054999948, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1338592231}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &135192495
 GameObject:
   m_ObjectHideFlags: 0
@@ -12436,6 +12467,7 @@ GameObject:
   - component: {fileID: 1338592231}
   - component: {fileID: 1338592233}
   - component: {fileID: 1338592232}
+  - component: {fileID: 1338592234}
   m_Layer: 0
   m_Name: Tray
   m_TagString: Untagged
@@ -12457,6 +12489,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1244464596}
+  - {fileID: 126918851}
   m_Father: {fileID: 1866894541}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1338592232
@@ -12486,6 +12519,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Interactable
   caption: "\u041F\u043E\u0434\u043D\u043E\u0441"
   sparkMaterial: {fileID: 2100000, guid: 3689318b3c5cef44cb0ea0c0937f3969, type: 2}
+--- !u!114 &1338592234
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1338592230}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b57a853647148cb45ab073f0970c274d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlacePoint
+  slot: {fileID: 126918851}
+  kind: 0
+  allowed: 1
 --- !u!1 &1341745472
 GameObject:
   m_ObjectHideFlags: 0

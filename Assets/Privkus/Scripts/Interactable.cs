@@ -69,9 +69,44 @@ public class Interactable : MonoBehaviour
 
     public void EnsureCue()
     {
-        if (string.IsNullOrEmpty(caption) || sparks != null)
+        if (string.IsNullOrEmpty(caption) || captionRoot != null)
             return;
 
+        if (GetComponent<PlacePoint>() == null)
+            CreateSparks();
+
+        captionRoot = new GameObject("Caption");
+        captionRoot.transform.SetParent(transform, false);
+        var canvas = captionRoot.AddComponent<Canvas>();
+        canvas.renderMode = RenderMode.WorldSpace;
+        var rect = captionRoot.GetComponent<RectTransform>();
+        rect.sizeDelta = new Vector2(520f, 48f);
+        rect.localScale = Vector3.one * 0.0012f;
+        var textObject = new GameObject("Text");
+        textObject.transform.SetParent(captionRoot.transform, false);
+        var textRect = textObject.AddComponent<RectTransform>();
+        textRect.anchorMin = Vector2.zero;
+        textRect.anchorMax = Vector2.one;
+        textRect.offsetMin = Vector2.zero;
+        textRect.offsetMax = Vector2.zero;
+        var text = textObject.AddComponent<Text>();
+        text.font = Font.CreateDynamicFontFromOSFont("Arial", 32);
+        text.fontSize = 32;
+        text.alignment = TextAnchor.MiddleCenter;
+        text.color = Color.white;
+        text.raycastTarget = false;
+        text.horizontalOverflow = HorizontalWrapMode.Overflow;
+        text.verticalOverflow = VerticalWrapMode.Overflow;
+        text.text = caption;
+        var outline = textObject.AddComponent<Outline>();
+        outline.effectColor = new Color(0f, 0f, 0f, 0.9f);
+        outline.effectDistance = new Vector2(1.5f, -1.5f);
+        captionRoot.SetActive(false);
+        RefreshSparks();
+    }
+
+    void CreateSparks()
+    {
         var sparkObject = new GameObject("Sparks");
         sparkObject.transform.SetParent(transform, false);
         sparks = sparkObject.AddComponent<ParticleSystem>();
@@ -122,35 +157,6 @@ public class Interactable : MonoBehaviour
         renderer.enableGPUInstancing = false;
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         renderer.receiveShadows = false;
-
-        captionRoot = new GameObject("Caption");
-        captionRoot.transform.SetParent(transform, false);
-        var canvas = captionRoot.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.WorldSpace;
-        var rect = captionRoot.GetComponent<RectTransform>();
-        rect.sizeDelta = new Vector2(520f, 48f);
-        rect.localScale = Vector3.one * 0.0012f;
-        var textObject = new GameObject("Text");
-        textObject.transform.SetParent(captionRoot.transform, false);
-        var textRect = textObject.AddComponent<RectTransform>();
-        textRect.anchorMin = Vector2.zero;
-        textRect.anchorMax = Vector2.one;
-        textRect.offsetMin = Vector2.zero;
-        textRect.offsetMax = Vector2.zero;
-        var text = textObject.AddComponent<Text>();
-        text.font = Font.CreateDynamicFontFromOSFont("Arial", 32);
-        text.fontSize = 32;
-        text.alignment = TextAnchor.MiddleCenter;
-        text.color = Color.white;
-        text.raycastTarget = false;
-        text.horizontalOverflow = HorizontalWrapMode.Overflow;
-        text.verticalOverflow = VerticalWrapMode.Overflow;
-        text.text = caption;
-        var outline = textObject.AddComponent<Outline>();
-        outline.effectColor = new Color(0f, 0f, 0f, 0.9f);
-        outline.effectDistance = new Vector2(1.5f, -1.5f);
-        captionRoot.SetActive(false);
-        RefreshSparks();
     }
 
     public void SetHighlighted(bool value)

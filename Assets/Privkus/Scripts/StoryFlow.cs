@@ -72,10 +72,39 @@ public class StoryFlow : MonoBehaviour
             return;
 
         foreach (var item in root.GetComponentsInChildren<Interactable>(true))
-            item.SetAvailable(item.name == "Bun" || item.name == "MoldyBun");
+            item.SetAvailable(item.name == "Bun" || item.name == "MoldyBun" || item.name == "Tray");
+
+        var tray = root.Find("Tray");
+        if (tray != null)
+        {
+            var trayPoint = tray.GetComponent<PlacePoint>();
+            if (trayPoint != null)
+                trayPoint.SetAllowed(true);
+        }
 
         if (grigoryStart != null)
             grigoryStart.Play();
+    }
+
+    public void CommitBunChoice()
+    {
+        var root = GameObject.Find("Kitchen").transform.Find("Ingredients");
+        if (root == null)
+            return;
+
+        foreach (var item in root.GetComponentsInChildren<Interactable>(true))
+        {
+            if (item.name == "Bun" || item.name == "MoldyBun" || item.name == "Tray")
+                item.SetAvailable(false);
+        }
+
+        var tray = root.Find("Tray");
+        if (tray != null)
+        {
+            var trayPoint = tray.GetComponent<PlacePoint>();
+            if (trayPoint != null)
+                trayPoint.SetAllowed(false);
+        }
     }
 
     void BeginHotDogHints()
