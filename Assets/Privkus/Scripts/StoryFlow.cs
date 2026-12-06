@@ -80,6 +80,7 @@ public class StoryFlow : MonoBehaviour
             var trayPoint = tray.GetComponent<PlacePoint>();
             if (trayPoint != null)
                 trayPoint.SetAllowed(true);
+            SetSausagePoint(tray, false);
         }
 
         if (grigoryStart != null)
@@ -104,7 +105,52 @@ public class StoryFlow : MonoBehaviour
             var trayPoint = tray.GetComponent<PlacePoint>();
             if (trayPoint != null)
                 trayPoint.SetAllowed(false);
+            SetSausagePoint(tray, true);
         }
+
+        var sausage = root.Find("FrozenSausage");
+        if (sausage != null)
+        {
+            var item = sausage.GetComponent<Interactable>();
+            if (item != null)
+                item.SetAvailable(true);
+        }
+    }
+
+    public void CommitSausage()
+    {
+        var root = GameObject.Find("Kitchen").transform.Find("Ingredients");
+        if (root == null)
+            return;
+
+        foreach (var item in root.GetComponentsInChildren<Interactable>(true))
+        {
+            if (item.name == "FrozenSausage" || item.name == "Sausage")
+                item.SetAvailable(false);
+        }
+
+        var tray = root.Find("Tray");
+        if (tray != null)
+            SetSausagePoint(tray, false);
+    }
+
+    static void SetSausagePoint(Transform tray, bool open)
+    {
+        var point = tray.Find("Slots/Sausage");
+        if (point == null)
+            return;
+
+        var interactable = point.GetComponent<Interactable>();
+        if (interactable != null)
+            interactable.SetAvailable(open);
+
+        var place = point.GetComponent<PlacePoint>();
+        if (place != null)
+            place.SetAllowed(open);
+
+        var collider = point.GetComponent<Collider>();
+        if (collider != null)
+            collider.enabled = open;
     }
 
     void BeginHotDogHints()

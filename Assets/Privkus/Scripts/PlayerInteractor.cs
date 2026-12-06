@@ -98,8 +98,8 @@ public class PlayerInteractor : MonoBehaviour
                 if (stages != null)
                     stages.NotifyPlaced(point);
                 NotifyOrderAction();
-                if (point.Kind == PlaceKind.Tray)
-                    NotifyBunPlaced(placed);
+        if (point.Kind == PlaceKind.Tray)
+            NotifyTrayPlaced(placed);
             }
             return;
         }
@@ -140,14 +140,16 @@ public class PlayerInteractor : MonoBehaviour
         return point != null && point.CanPlace;
     }
 
-    void NotifyBunPlaced(CarriableItem item)
+    void NotifyTrayPlaced(CarriableItem item)
     {
-        if (item.name != "Bun" && item.name != "MoldyBun")
+        var story = FindAnyObjectByType<StoryFlow>();
+        if (story == null)
             return;
 
-        var story = FindAnyObjectByType<StoryFlow>();
-        if (story != null)
+        if (item.name == "Bun" || item.name == "MoldyBun")
             story.CommitBunChoice();
+        else if (item.name == "FrozenSausage")
+            story.CommitSausage();
     }
 
     void NotifyOrderAction()

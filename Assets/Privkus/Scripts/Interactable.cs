@@ -42,9 +42,30 @@ public class Interactable : MonoBehaviour
     private void Awake()
     {
         renderers = GetComponentsInChildren<MeshRenderer>();
+        if (renderers.Length == 0)
+            renderers = TrayRenderers();
         block = new MaterialPropertyBlock();
         hilighted = false;
         EnsureCue();
+    }
+
+    Renderer[] TrayRenderers()
+    {
+        var cursor = transform.parent;
+        while (cursor != null)
+        {
+            var mesh = cursor.Find("Mesh");
+            if (mesh != null)
+            {
+                var found = mesh.GetComponents<MeshRenderer>();
+                if (found.Length > 0)
+                    return found;
+            }
+
+            cursor = cursor.parent;
+        }
+
+        return System.Array.Empty<Renderer>();
     }
 
     private void LateUpdate()
