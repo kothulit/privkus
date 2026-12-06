@@ -98,8 +98,9 @@ public class PlayerInteractor : MonoBehaviour
                 if (stages != null)
                     stages.NotifyPlaced(point);
                 NotifyOrderAction();
-        if (point.Kind == PlaceKind.Tray)
-            NotifyTrayPlaced(placed);
+                if (point.Kind == PlaceKind.Tray)
+                    NotifyTrayPlaced(placed);
+                ArmFillingPoint();
             }
             return;
         }
@@ -114,6 +115,7 @@ public class PlayerInteractor : MonoBehaviour
             if (stages != null)
                 stages.NotifyPickedUp(item);
             NotifyOrderAction();
+            ArmFillingPoint();
             return;
         }
 
@@ -129,6 +131,7 @@ public class PlayerInteractor : MonoBehaviour
         held = null;
         SetCurrent(null);
         item.Drop();
+        ArmFillingPoint();
     }
 
     bool AimingAtPlacePoint()
@@ -148,8 +151,15 @@ public class PlayerInteractor : MonoBehaviour
 
         if (item.name == "Bun" || item.name == "MoldyBun")
             story.CommitBunChoice();
-        else if (item.name == "FrozenSausage")
-            story.CommitSausage();
+        else if (item.name == "FrozenSausage" || item.name == "Finger")
+            story.CommitFilling();
+    }
+
+    void ArmFillingPoint()
+    {
+        var story = FindAnyObjectByType<StoryFlow>();
+        if (story != null)
+            story.ArmFillingPoint(held != null ? held.name : null);
     }
 
     void NotifyOrderAction()

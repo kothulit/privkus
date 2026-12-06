@@ -80,7 +80,8 @@ public class StoryFlow : MonoBehaviour
             var trayPoint = tray.GetComponent<PlacePoint>();
             if (trayPoint != null)
                 trayPoint.SetAllowed(true);
-            SetSausagePoint(tray, false);
+            SetFillingPoint(tray, "Sausage", false);
+            SetFillingPoint(tray, "Finger", false);
         }
 
         if (grigoryStart != null)
@@ -105,19 +106,15 @@ public class StoryFlow : MonoBehaviour
             var trayPoint = tray.GetComponent<PlacePoint>();
             if (trayPoint != null)
                 trayPoint.SetAllowed(false);
-            SetSausagePoint(tray, true);
+            SetFillingPoint(tray, "Sausage", true);
+            SetFillingPoint(tray, "Finger", true);
         }
 
-        var sausage = root.Find("FrozenSausage");
-        if (sausage != null)
-        {
-            var item = sausage.GetComponent<Interactable>();
-            if (item != null)
-                item.SetAvailable(true);
-        }
+        SetIngredient(root, "FrozenSausage", true);
+        SetIngredient(root, "Finger", true);
     }
 
-    public void CommitSausage()
+    public void CommitFilling()
     {
         var root = GameObject.Find("Kitchen").transform.Find("Ingredients");
         if (root == null)
@@ -125,18 +122,48 @@ public class StoryFlow : MonoBehaviour
 
         foreach (var item in root.GetComponentsInChildren<Interactable>(true))
         {
-            if (item.name == "FrozenSausage" || item.name == "Sausage")
+            if (item.GetComponent<CarriableItem>() == null)
+                continue;
+            if (item.name == "FrozenSausage" || item.name == "Finger")
                 item.SetAvailable(false);
         }
 
         var tray = root.Find("Tray");
-        if (tray != null)
-            SetSausagePoint(tray, false);
+        if (tray == null)
+            return;
+
+        SetFillingPoint(tray, "Sausage", false);
+        SetFillingPoint(tray, "Finger", false);
     }
 
-    static void SetSausagePoint(Transform tray, bool open)
+    public void ArmFillingPoint(string heldName)
     {
-        var point = tray.Find("Slots/Sausage");
+        var kitchen = GameObject.Find("Kitchen");
+        if (kitchen == null)
+            return;
+
+        var tray = kitchen.transform.Find("Ingredients/Tray");
+        if (tray == null)
+            return;
+
+        ArmSlot(tray, "Sausage", heldName == "FrozenSausage");
+        ArmSlot(tray, "Finger", heldName == "Finger");
+    }
+
+    static void SetIngredient(Transform root, string itemName, bool available)
+    {
+        var item = root.Find(itemName);
+        if (item == null)
+            return;
+
+        var interactable = item.GetComponent<Interactable>();
+        if (interactable != null)
+            interactable.SetAvailable(available);
+    }
+
+    static void SetFillingPoint(Transform tray, string slot, bool open)
+    {
+        var point = tray.Find("Slots/" + slot);
         if (point == null)
             return;
 
@@ -150,7 +177,19 @@ public class StoryFlow : MonoBehaviour
 
         var collider = point.GetComponent<Collider>();
         if (collider != null)
-            collider.enabled = open;
+            collider.enabled = false;
+    }
+
+    static void ArmSlot(Transform tray, string slot, bool on)
+    {
+        var point = tray.Find("Slots/" + slot);
+        if (point == null)
+            return;
+
+        var place = point.GetComponent<PlacePoint>();
+        var collider = point.GetComponent<Collider>();
+        if (collider != null)
+            collider.enabled = on && place != null && place.CanPlace;
     }
 
     void BeginHotDogHints()
