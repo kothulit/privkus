@@ -71,62 +71,48 @@ public class StoryFlow : MonoBehaviour
         if (root == null)
             return;
 
+        ResetHotDog(root);
+
         foreach (var item in root.GetComponentsInChildren<Interactable>(true))
-            item.SetAvailable(item.name == "Bun" || item.name == "MoldyBun" || item.name == "Tray");
+        {
+            if (item.GetComponent<CarriableItem>() == null)
+                continue;
+            item.SetAvailable(item.name == "Bun" || item.name == "MoldyBun");
+        }
 
         var tray = root.Find("Tray");
         if (tray != null)
         {
             var trayPoint = tray.GetComponent<PlacePoint>();
             if (trayPoint != null)
+            {
+                tray.GetComponent<Interactable>().SetAvailable(true);
                 trayPoint.SetAllowed(true);
-            SetFillingPoint(tray, "Sausage", false);
-            SetFillingPoint(tray, "Finger", false);
+            }
         }
 
         if (grigoryStart != null)
             grigoryStart.Play();
     }
 
-    public void CommitBunChoice()
+    public void ResetHotDog()
     {
         var root = GameObject.Find("Kitchen").transform.Find("Ingredients");
-        if (root == null)
-            return;
-
-        foreach (var item in root.GetComponentsInChildren<Interactable>(true))
-        {
-            if (item.name == "Bun" || item.name == "MoldyBun" || item.name == "Tray")
-                item.SetAvailable(false);
-        }
-
-        var tray = root.Find("Tray");
-        if (tray != null)
-        {
-            var trayPoint = tray.GetComponent<PlacePoint>();
-            if (trayPoint != null)
-                trayPoint.SetAllowed(false);
-            SetFillingPoint(tray, "Sausage", true);
-            SetFillingPoint(tray, "Finger", true);
-        }
-
-        SetIngredient(root, "FrozenSausage", true);
-        SetIngredient(root, "Finger", true);
+        if (root != null)
+            ResetHotDog(root);
     }
 
-    public void CommitFilling()
+    void ResetHotDog(Transform root)
     {
-        var root = GameObject.Find("Kitchen").transform.Find("Ingredients");
-        if (root == null)
-            return;
-
-        foreach (var item in root.GetComponentsInChildren<Interactable>(true))
-        {
-            if (item.GetComponent<CarriableItem>() == null)
-                continue;
-            if (item.name == "FrozenSausage" || item.name == "Finger")
-                item.SetAvailable(false);
-        }
+        fillingOpen = false;
+        fillingDone = false;
+        darkDone = false;
+        lightDone = false;
+        oilDone = false;
+        garnishLoaded = false;
+        potatoCooked = false;
+        maggotsCooked = false;
+        hotDogReady = false;
 
         var tray = root.Find("Tray");
         if (tray == null)
@@ -134,31 +120,242 @@ public class StoryFlow : MonoBehaviour
 
         SetFillingPoint(tray, "Sausage", false);
         SetFillingPoint(tray, "Finger", false);
+        SetFillingPoint(tray, "Ketchup", false);
+        SetFillingPoint(tray, "Glue", false);
+        SetFillingPoint(tray, "Mustard", false);
+        SetFillingPoint(tray, "Toothpaste", false);
+        SetFillingPoint(tray, "Potato", false);
+        SetFillingPoint(tray, "Maggots", false);
+        SetAppliance(Appliance.Kind.Microwave, false);
+        SetAppliance(Appliance.Kind.Fryer, false);
+        foreach (var appliance in FindObjectsByType<Appliance>(FindObjectsSortMode.None))
+            appliance.Clear();
+    }
+
+    public bool IsOil(string itemName)
+    {
+        return itemName == "SunflowerOil" || itemName == "MachineOil";
+    }
+
+    public bool CanLoad(Appliance.Kind kind, string itemName)
+    {
+        if (kind == Appliance.Kind.Microwave)
+            return fillingOpen && !fillingDone && itemName == "FrozenSausage";
+
+        if (IsOil(itemName))
+            return darkDone && lightDone && !oilDone;
+
+        if (itemName == "FrozenPotato" || itemName == "Maggots")
+            return oilDone && !garnishLoaded;
+
+        return false;
+    }
+
+    public bool AllowOutput(Appliance.Kind kind)
+    {
+        if (kind == Appliance.Kind.Microwave)
+            return fillingOpen && !fillingDone;
+
+        return oilDone && garnishLoaded;
+    }
+
+    public void NoteCooked(string itemName)
+    {
+        if (itemName == "FrozenPotato")
+            potatoCooked = true;
+        if (itemName == "Maggots")
+            maggotsCooked = true;
+    }
+
+    public void NotifyLoaded(Appliance.Kind kind, CarriableItem item)
+    {
+        var root = Ingredients();
+        if (root == null || item == null)
+            return;
+
+        if (kind == Appliance.Kind.Fryer && IsOil(item.name))
+        {
+            oilDone = true;
+            SetCarriables(root, false, "SunflowerOil", "MachineOil");
+            SetCarriables(root, true, "FrozenPotato", "Maggots");
+            return;
+        }
+
+        if (kind == Appliance.Kind.Fryer)
+        {
+            garnishLoaded = true;
+            SetCarriables(root, false, "FrozenPotato", "Maggots");
+        }
+    }
+
+    public void CommitBunChoice()
+    {
+        var root = Ingredients();
+        if (root == null)
+            return;
+
+        fillingOpen = true;
+        SetCarriables(root, false, "Bun", "MoldyBun");
+        var tray = root.Find("Tray");
+        if (tray != null)
+        {
+            var trayPoint = tray.GetComponent<PlacePoint>();
+            if (trayPoint != null)
+                trayPoint.SetAllowed(false);
+            var trayItem = tray.GetComponent<Interactable>();
+            if (trayItem != null)
+                trayItem.SetAvailable(false);
+            SetFillingPoint(tray, "Sausage", true);
+            SetFillingPoint(tray, "Finger", true);
+        }
+
+        SetCarriables(root, true, "FrozenSausage", "Finger");
+        SetAppliance(Appliance.Kind.Microwave, true);
+    }
+
+    public void CommitFilling()
+    {
+        var root = Ingredients();
+        if (root == null)
+            return;
+
+        fillingDone = true;
+        fillingOpen = false;
+        SetCarriables(root, false, "FrozenSausage", "Finger");
+        var tray = root.Find("Tray");
+        if (tray != null)
+        {
+            SetFillingPoint(tray, "Sausage", false);
+            SetFillingPoint(tray, "Finger", false);
+            SetFillingPoint(tray, "Ketchup", true);
+            SetFillingPoint(tray, "Glue", true);
+            SetFillingPoint(tray, "Mustard", true);
+            SetFillingPoint(tray, "Toothpaste", true);
+        }
+
+        foreach (var appliance in FindObjectsByType<Appliance>(FindObjectsSortMode.None))
+        {
+            if (appliance.ApplianceKind == Appliance.Kind.Microwave)
+                appliance.SuppressOutput();
+        }
+
+        SetAppliance(Appliance.Kind.Microwave, false);
+        SetCarriables(root, true, "Ketchup", "Glue", "Mustard", "Toothpaste");
+    }
+
+    public void CommitDarkSauce()
+    {
+        var root = Ingredients();
+        if (root == null)
+            return;
+
+        darkDone = true;
+        SetCarriables(root, false, "Ketchup", "Glue");
+        var tray = root.Find("Tray");
+        if (tray != null)
+        {
+            SetFillingPoint(tray, "Ketchup", false);
+            SetFillingPoint(tray, "Glue", false);
+        }
+
+        TryOpenOil(root);
+    }
+
+    public void CommitLightSauce()
+    {
+        var root = Ingredients();
+        if (root == null)
+            return;
+
+        lightDone = true;
+        SetCarriables(root, false, "Mustard", "Toothpaste");
+        var tray = root.Find("Tray");
+        if (tray != null)
+        {
+            SetFillingPoint(tray, "Mustard", false);
+            SetFillingPoint(tray, "Toothpaste", false);
+        }
+
+        TryOpenOil(root);
+    }
+
+    public void CommitGarnish()
+    {
+        var root = Ingredients();
+        if (root == null || (!potatoCooked && !maggotsCooked))
+            return;
+
+        SetCarriables(root, false, "FrozenPotato", "Maggots");
+        var tray = root.Find("Tray");
+        if (tray != null)
+        {
+            SetFillingPoint(tray, "Potato", false);
+            SetFillingPoint(tray, "Maggots", false);
+        }
+
+        hotDogReady = fillingDone && darkDone && lightDone;
+    }
+
+    void TryOpenOil(Transform root)
+    {
+        if (!darkDone || !lightDone)
+            return;
+
+        SetCarriables(root, true, "SunflowerOil", "MachineOil");
+        SetAppliance(Appliance.Kind.Fryer, true);
     }
 
     public void ArmFillingPoint(string heldName)
     {
-        var kitchen = GameObject.Find("Kitchen");
-        if (kitchen == null)
-            return;
-
-        var tray = kitchen.transform.Find("Ingredients/Tray");
+        var tray = GameObject.Find("Kitchen").transform.Find("Ingredients/Tray");
         if (tray == null)
             return;
 
-        ArmSlot(tray, "Sausage", heldName == "FrozenSausage");
-        ArmSlot(tray, "Finger", heldName == "Finger");
+        ArmSlot(tray, "Sausage", fillingOpen && !fillingDone && heldName == "FrozenSausage");
+        ArmSlot(tray, "Finger", fillingOpen && !fillingDone && heldName == "Finger");
+        ArmSlot(tray, "Ketchup", !darkDone && heldName == "Ketchup");
+        ArmSlot(tray, "Glue", !darkDone && heldName == "Glue");
+        ArmSlot(tray, "Mustard", !lightDone && heldName == "Mustard");
+        ArmSlot(tray, "Toothpaste", !lightDone && heldName == "Toothpaste");
+        ArmSlot(tray, "Potato", potatoCooked && heldName == "FrozenPotato");
+        ArmSlot(tray, "Maggots", maggotsCooked && heldName == "Maggots");
     }
 
-    static void SetIngredient(Transform root, string itemName, bool available)
+    static Transform Ingredients()
     {
-        var item = root.Find(itemName);
-        if (item == null)
-            return;
+        var kitchen = GameObject.Find("Kitchen");
+        if (kitchen == null)
+            return null;
 
-        var interactable = item.GetComponent<Interactable>();
-        if (interactable != null)
-            interactable.SetAvailable(available);
+        return kitchen.transform.Find("Ingredients");
+    }
+
+    static void SetCarriables(Transform root, bool available, params string[] names)
+    {
+        foreach (var item in root.GetComponentsInChildren<Interactable>(true))
+        {
+            if (item.GetComponent<CarriableItem>() == null)
+                continue;
+
+            foreach (var itemName in names)
+            {
+                if (item.name == itemName)
+                    item.SetAvailable(available);
+            }
+        }
+    }
+
+    static void SetAppliance(Appliance.Kind kind, bool allowed)
+    {
+        foreach (var appliance in FindObjectsByType<Appliance>(FindObjectsSortMode.None))
+        {
+            if (appliance.ApplianceKind != kind)
+                continue;
+
+            var point = appliance.GetComponent<PlacePoint>();
+            if (point != null)
+                point.SetAllowed(allowed);
+        }
     }
 
     static void SetFillingPoint(Transform tray, string slot, bool open)
@@ -237,6 +434,17 @@ public class StoryFlow : MonoBehaviour
     int barks;
     float idle;
     bool watchIdle;
+    bool fillingOpen;
+    bool fillingDone;
+    bool darkDone;
+    bool lightDone;
+    bool oilDone;
+    bool garnishLoaded;
+    bool potatoCooked;
+    bool maggotsCooked;
+    bool hotDogReady;
+
+    public bool HotDogReady => hotDogReady;
 
     void Awake()
     {

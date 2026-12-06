@@ -92,6 +92,10 @@ public class PlayerInteractor : MonoBehaviour
         {
             if (point.CanPlace)
             {
+                var appliance = point.GetComponent<Appliance>();
+                if (appliance != null && !appliance.CanAccept(held))
+                    return;
+
                 var placed = held;
                 point.Place(placed);
                 held = null;
@@ -100,7 +104,20 @@ public class PlayerInteractor : MonoBehaviour
                 NotifyOrderAction();
                 if (point.Kind == PlaceKind.Tray)
                     NotifyTrayPlaced(placed);
+                else if (appliance != null)
+                    NotifyLoaded(appliance, point, placed);
                 ArmFillingPoint();
+            }
+            return;
+        }
+
+        if (held == null && point != null)
+        {
+            var appliance = point.GetComponent<Appliance>();
+            if (appliance != null && appliance.CanStart)
+            {
+                appliance.StartCooking();
+                NotifyOrderAction();
             }
             return;
         }
@@ -112,6 +129,8 @@ public class PlayerInteractor : MonoBehaviour
                 return;
             item.PickUp(holdPoint);
             held = item;
+            foreach (var appliance in FindObjectsByType<Appliance>(FindObjectsSortMode.None))
+                appliance.NotifyTaken(item);
             if (stages != null)
                 stages.NotifyPickedUp(item);
             NotifyOrderAction();
@@ -153,6 +172,23 @@ public class PlayerInteractor : MonoBehaviour
             story.CommitBunChoice();
         else if (item.name == "FrozenSausage" || item.name == "Finger")
             story.CommitFilling();
+        else if (item.name == "Ketchup" || item.name == "Glue")
+            story.CommitDarkSauce();
+        else if (item.name == "Mustard" || item.name == "Toothpaste")
+            story.CommitLightSauce();
+        else if (item.name == "FrozenPotato" || item.name == "Maggots")
+            story.CommitGarnish();
+    }
+
+    void NotifyLoaded(Appliance appliance, PlacePoint point, CarriableItem item)
+    {
+        var story = FindAnyObjectByType<StoryFlow>();
+        if (story == null)
+            return;
+
+        if (story.IsOil(item.name))
+            point.Release(item);
+        story.NotifyLoaded(appliance.ApplianceKind, item);
     }
 
     void ArmFillingPoint()
@@ -177,6 +213,14 @@ public class PlayerInteractor : MonoBehaviour
         var point = candidate.GetComponent<PlacePoint>();
         if (point == null)
             return true;
-        return held != null && point.CanPlace;
+
+        var appliance = candidate.GetComponent<Appliance>();
+        if (held == null)
+            return appliance != null && appliance.CanStart;
+        if (!point.CanPlace)
+            return false;
+        if (appliance != null)
+            return appliance.CanAccept(held);
+        return true;
     }
 }

@@ -89,6 +89,12 @@ public class CarriableItem : MonoBehaviour
         transform.localScale = restScale;
     }
 
+    public void SetColliders(bool enabled)
+    {
+        foreach (var collider in ActiveColliders())
+            collider.enabled = enabled;
+    }
+
     void RememberScale()
     {
         if (scaleStored)
