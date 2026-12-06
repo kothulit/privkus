@@ -38,6 +38,7 @@ public class StoryFlow : MonoBehaviour
     [SerializeField] Camera playerCamera;
     [SerializeField] Camera stationCamera;
     [SerializeField] OrderScreen orderScreen;
+    [SerializeField] VoiceLine grigoryStart;
 
     public StoryBlock Current { get; private set; }
 
@@ -58,6 +59,23 @@ public class StoryFlow : MonoBehaviour
             return;
 
         idle = 0f;
+    }
+
+    void BeginFirstOrder()
+    {
+        var kitchen = GameObject.Find("Kitchen");
+        if (kitchen == null)
+            return;
+
+        var root = kitchen.transform.Find("Ingredients");
+        if (root == null)
+            return;
+
+        foreach (var item in root.GetComponentsInChildren<Interactable>(true))
+            item.SetAvailable(item.name == "Bun" || item.name == "MoldyBun");
+
+        if (grigoryStart != null)
+            grigoryStart.Play();
     }
 
     void BeginHotDogHints()
@@ -231,6 +249,7 @@ public class StoryFlow : MonoBehaviour
             case StoryBlock.Kitchen:
                 screens.Hide();
                 ShowHotDogOrder();
+                BeginFirstOrder();
                 BeginHotDogHints();
                 SetGameplay(cover.color.a <= 0f);
                 GameCursor.UseGameplay();

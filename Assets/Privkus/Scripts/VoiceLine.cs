@@ -19,7 +19,6 @@ public class VoiceLine : MonoBehaviour
             source = gameObject.AddComponent<AudioSource>();
 
         source.playOnAwake = false;
-        source.spatialBlend = 0f;
     }
 
     public void Play()
