@@ -12,12 +12,15 @@ public class CarriableItem : MonoBehaviour
 
     Collider[] colliders;
     PlacePoint seat;
+    Vector3 restScale;
+    bool scaleStored;
 
     public ItemVariant Variant => variant;
 
     private void Awake()
     {
         colliders = GetComponentsInChildren<Collider>();
+        RememberScale();
     }
 
     public void PickUp(Transform holdPoint)
@@ -28,20 +31,22 @@ public class CarriableItem : MonoBehaviour
             seat = null;
         }
 
-        Settle();
+        RememberScale();
+        ReleaseBody();
         Interactable interactable = GetComponent<Interactable>();
         if (interactable != null)
             interactable.SetCarried(true);
         foreach (var collider in ActiveColliders())
             collider.enabled = false;
-        transform.SetParent(holdPoint, true);
-        transform.localPosition = Vector3.zero;
-        transform.localRotation = Quaternion.identity;
+        Attach(holdPoint);
     }
 
     public void Drop()
     {
         seat = null;
+        RememberScale();
+        var worldPosition = transform.position;
+        var worldRotation = transform.rotation;
         Interactable interactable = GetComponent<Interactable>();
         if (interactable != null)
             interactable.SetCarried(false);
@@ -49,11 +54,12 @@ public class CarriableItem : MonoBehaviour
         foreach (var collider in ActiveColliders())
             collider.enabled = true;
 
-        transform.SetParent(null, true);
-        var body = GetComponent<Rigidbody>();
-        if (body == null)
-            body = gameObject.AddComponent<Rigidbody>();
+        ReleaseBody();
+        transform.SetParent(null, false);
+        transform.SetPositionAndRotation(worldPosition, worldRotation);
+        transform.localScale = restScale;
 
+        var body = gameObject.AddComponent<Rigidbody>();
         body.isKinematic = false;
         body.useGravity = true;
         body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
@@ -65,32 +71,43 @@ public class CarriableItem : MonoBehaviour
     public void PlaceAt(Transform anchor, PlacePoint point)
     {
         seat = point;
-        Settle();
+        RememberScale();
+        ReleaseBody();
         Interactable interactable = GetComponent<Interactable>();
         if (interactable != null)
             interactable.SetCarried(false);
         foreach (var collider in ActiveColliders())
             collider.enabled = true;
-        transform.SetParent(anchor, true);
-        transform.localPosition = Vector3.zero;
-        transform.localRotation = Quaternion.identity;
+        Attach(anchor);
     }
 
-    void Settle()
+    void Attach(Transform parent)
+    {
+        transform.SetParent(parent, false);
+        transform.localPosition = Vector3.zero;
+        transform.localRotation = Quaternion.identity;
+        transform.localScale = restScale;
+    }
+
+    void RememberScale()
+    {
+        if (scaleStored)
+            return;
+
+        restScale = transform.localScale;
+        scaleStored = true;
+    }
+
+    void ReleaseBody()
     {
         var body = GetComponent<Rigidbody>();
         if (body == null)
             return;
 
-        if (!body.isKinematic)
-        {
-            body.linearVelocity = Vector3.zero;
-            body.angularVelocity = Vector3.zero;
-            body.collisionDetectionMode = CollisionDetectionMode.Discrete;
-            body.isKinematic = true;
-        }
-
-        body.useGravity = false;
+        body.linearVelocity = Vector3.zero;
+        body.angularVelocity = Vector3.zero;
+        body.isKinematic = true;
+        DestroyImmediate(body);
     }
 
     Collider[] ActiveColliders()

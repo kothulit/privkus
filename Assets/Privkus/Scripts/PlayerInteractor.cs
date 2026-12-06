@@ -11,35 +11,37 @@ public class PlayerInteractor : MonoBehaviour
 
     CarriableItem held;
     InputAction interact;
-    InputAction drop;
     Interactable current;
 
     private void Awake()
     {
-        var actions = InputSystem.actions;
-        interact = actions.FindAction("Player/Interact", true);
-        drop = actions.FindAction("Player/Drop", true);
+        interact = InputSystem.actions.FindAction("Player/Interact", true);
     }
 
     private void OnEnable()
     {
         interact.Enable();
-        drop.Enable();
     }
 
     private void OnDisable()
     {
         interact.Disable();
-        drop.Disable();
         SetCurrent(null);
     }
     private void Update()
     {
         UpdateHighlight();
-        if (interact.WasPressedThisFrame() && current != null)
-            TryInteract(current);
-        else if (drop.WasPressedThisFrame() && held != null && !AimingAtPlacePoint())
+        if (!interact.WasPressedThisFrame())
+            return;
+
+        if (held != null && !AimingAtPlacePoint())
+        {
             DropHeld();
+            return;
+        }
+
+        if (current != null)
+            TryInteract(current);
     }
 
     void UpdateHighlight()
