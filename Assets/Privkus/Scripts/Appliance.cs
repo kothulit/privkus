@@ -142,9 +142,42 @@ public class Appliance : MonoBehaviour
         remaining = CookSeconds;
     }
 
+    bool glowed;
+    Renderer glowRenderer;
+    MaterialPropertyBlock glowBlock;
+
     void Update()
     {
         Tick(Time.deltaTime);
+        PulseCook();
+    }
+
+    void PulseCook()
+    {
+        if (glowRenderer == null)
+        {
+            var mesh = transform.Find("Mesh");
+            glowRenderer = mesh != null ? mesh.GetComponent<Renderer>() : GetComponent<Renderer>();
+            glowBlock = new MaterialPropertyBlock();
+        }
+
+        if (glowRenderer == null)
+            return;
+
+        if (!cooking)
+        {
+            if (!glowed)
+                return;
+            glowRenderer.SetPropertyBlock(null);
+            glowed = false;
+            return;
+        }
+
+        glowed = true;
+        var wave = (Mathf.Sin(Time.time * 10f) + 1f) * 0.5f;
+        glowRenderer.GetPropertyBlock(glowBlock);
+        glowBlock.SetColor("_BaseColor", Color.Lerp(new Color(0.4f, 0.4f, 0.4f), new Color(1f, 0.5f, 0.15f), wave));
+        glowRenderer.SetPropertyBlock(glowBlock);
     }
 
     public void Tick(float seconds)

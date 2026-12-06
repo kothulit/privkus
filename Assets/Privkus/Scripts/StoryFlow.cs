@@ -13,7 +13,7 @@ public enum StoryBlock
     Quotes
 }
 
-public class StoryFlow : MonoBehaviour
+public partial class StoryFlow : MonoBehaviour
 {
     const float StationSeconds = 3f;
     const float TitleSeconds = 3f;
@@ -63,6 +63,7 @@ public class StoryFlow : MonoBehaviour
 
     void BeginFirstOrder()
     {
+        PrepareSpareTray();
         var kitchen = GameObject.Find("Kitchen");
         if (kitchen == null)
             return;
@@ -126,6 +127,10 @@ public class StoryFlow : MonoBehaviour
         SetFillingPoint(tray, "Toothpaste", false);
         SetFillingPoint(tray, "Potato", false);
         SetFillingPoint(tray, "Maggots", false);
+        SetFillingPoint(tray, "Cake", false);
+        SetFillingPoint(tray, "Cream", false);
+        SetFillingPoint(tray, "Top", false);
+        SetFillingPoint(tray, "Pill", false);
         SetAppliance(Appliance.Kind.Microwave, false);
         SetAppliance(Appliance.Kind.Fryer, false);
         foreach (var appliance in FindObjectsByType<Appliance>(FindObjectsSortMode.None))
@@ -308,6 +313,8 @@ public class StoryFlow : MonoBehaviour
         }
 
         hotDogReady = fillingDone && darkDone && lightDone;
+        if (hotDogReady)
+            BeginServe();
     }
 
     void TryOpenOil(Transform root)
@@ -333,6 +340,7 @@ public class StoryFlow : MonoBehaviour
         ArmSlot(tray, "Toothpaste", !lightDone && heldName == "Toothpaste");
         ArmSlot(tray, "Potato", potatoCooked && heldName == "FrozenPotato");
         ArmSlot(tray, "Maggots", maggotsCooked && heldName == "Maggots");
+        ArmCakeSlots(heldName);
     }
 
     static Transform Ingredients()
@@ -425,6 +433,7 @@ public class StoryFlow : MonoBehaviour
 
         idle = 0f;
         barks++;
+        PlayBark(barks);
         screens.ShowControlHint();
         if (barks >= 2)
             watchIdle = false;
@@ -473,6 +482,7 @@ public class StoryFlow : MonoBehaviour
             screens = gameObject.AddComponent<TextScreens>();
         screens.Build(ConfirmAge, ExitGame);
         BuildFade();
+        ResolveProps();
     }
 
     void Start()
@@ -520,6 +530,7 @@ public class StoryFlow : MonoBehaviour
     {
         AdvanceFade();
         AdvanceIdle(Time.deltaTime);
+        AdvanceService();
     }
 
     void AdvanceFade()
@@ -587,6 +598,7 @@ public class StoryFlow : MonoBehaviour
                 ShowHotDogOrder();
                 BeginFirstOrder();
                 BeginHotDogHints();
+                LockKitchen();
                 SetGameplay(cover.color.a <= 0f);
                 GameCursor.UseGameplay();
                 UseCamera(playerCamera);
@@ -621,8 +633,10 @@ public class StoryFlow : MonoBehaviour
         switch (block)
         {
             case StoryBlock.FirstStation:
+                timer = StartCoroutine(PlayFirstStation());
+                break;
             case StoryBlock.SecondStation:
-                timer = StartCoroutine(AdvanceAfter(StationSeconds));
+                timer = StartCoroutine(PlaySecondStation());
                 break;
             case StoryBlock.Title:
                 timer = StartCoroutine(AdvanceAfter(TitleSeconds));

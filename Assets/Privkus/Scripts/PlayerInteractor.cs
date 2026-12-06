@@ -36,8 +36,12 @@ public class PlayerInteractor : MonoBehaviour
 
         if (held != null && !AimingAtPlacePoint())
         {
-            DropHeld();
-            return;
+            var act = current != null ? current.GetComponent<StoryAct>() : null;
+            if (act == null)
+            {
+                DropHeld();
+                return;
+            }
         }
 
         if (current != null)
@@ -109,6 +113,12 @@ public class PlayerInteractor : MonoBehaviour
                     appliance.Load(placed);
                     NotifyLoaded(appliance, point, placed);
                 }
+                else
+                {
+                    var story = FindAnyObjectByType<StoryFlow>();
+                    if (story != null)
+                        story.NotifyPropPlaced(placed, point);
+                }
                 ArmFillingPoint();
             }
             return;
@@ -132,6 +142,18 @@ public class PlayerInteractor : MonoBehaviour
                 appliance.StartCooking();
                 NotifyOrderAction();
             }
+            else
+            {
+                var carry = target.GetComponent<CarriableItem>();
+                var story = FindAnyObjectByType<StoryFlow>();
+                if (carry != null && story != null && story.CanCarry(carry))
+                {
+                    carry.PickUp(holdPoint);
+                    held = carry;
+                    NotifyOrderAction();
+                    ArmFillingPoint();
+                }
+            }
             return;
         }
 
@@ -152,7 +174,27 @@ public class PlayerInteractor : MonoBehaviour
         }
 
         if (point != null)
+        {
+            var act = target.GetComponent<StoryAct>();
+            if (act != null && held == null)
+            {
+                var story = FindAnyObjectByType<StoryFlow>();
+                if (story != null)
+                    story.Perform(act.ActId);
+            }
             return;
+        }
+
+        var storyAct = target.GetComponent<StoryAct>();
+        if (storyAct != null)
+        {
+            if (held != null)
+                return;
+            var story = FindAnyObjectByType<StoryFlow>();
+            if (story != null)
+                story.Perform(storyAct.ActId);
+            return;
+        }
 
         target.Interact();
     }
@@ -191,6 +233,14 @@ public class PlayerInteractor : MonoBehaviour
             story.CommitLightSauce();
         else if (item.name == "FrozenPotato" || item.name == "Maggots")
             story.CommitGarnish();
+        else if (item.name == "Cupcake" || item.name == "BreadHeel")
+            story.CommitCakeBase();
+        else if (item.name == "WhippedCream" || item.name == "Foam")
+            story.CommitCakeCream();
+        else if (item.name == "Cherry" || item.name == "GlassMarble")
+            story.CommitCakeTop();
+        else if (item.name == "Pill")
+            story.CommitPill();
     }
 
     void NotifyLoaded(Appliance appliance, PlacePoint point, CarriableItem item)
@@ -218,18 +268,35 @@ public class PlayerInteractor : MonoBehaviour
             story.NotifyOrderAction();
     }
 
+    public void DropHeldItem()
+    {
+        if (held != null)
+            DropHeld();
+    }
+
     bool CanFocus(Interactable candidate)
     {
         if (!candidate.Available)
             return false;
 
         var point = candidate.GetComponent<PlacePoint>();
+        var story = FindAnyObjectByType<StoryFlow>();
         if (point == null)
-            return true;
+        {
+            var act = candidate.GetComponent<StoryAct>();
+            if (act == null)
+                return true;
+            return story != null && story.CanPerform(act.ActId);
+        }
 
         var appliance = candidate.GetComponent<Appliance>();
         if (held == null)
+        {
+            var carry = candidate.GetComponent<CarriableItem>();
+            if (carry != null && story != null && story.CanCarry(carry))
+                return true;
             return appliance != null && (appliance.CanStart || appliance.CanTake);
+        }
         if (!point.CanPlace)
             return false;
         if (appliance != null)

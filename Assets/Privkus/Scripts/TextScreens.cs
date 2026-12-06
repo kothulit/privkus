@@ -147,6 +147,18 @@ public class TextScreens : MonoBehaviour
         consoleText.text = message;
     }
 
+    public void HideTablet()
+    {
+        if (tabletRoot != null)
+            tabletRoot.SetActive(false);
+        if (Current == TextScreenKind.Tablet)
+        {
+            Current = TextScreenKind.None;
+            Message = "";
+            HasPicture = false;
+        }
+    }
+
     public void Hide()
     {
         Current = TextScreenKind.None;

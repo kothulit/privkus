@@ -11,6 +11,7 @@ public class VoiceLine : MonoBehaviour
     float elapsed;
 
     public bool Started => started;
+    public float MainLength => main != null ? main.length : 0f;
 
     void Awake()
     {
