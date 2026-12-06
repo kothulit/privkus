@@ -20,6 +20,28 @@ public class Appliance : MonoBehaviour
 
     public Kind ApplianceKind => kind;
     public bool CanStart => kind == Kind.Microwave && contents != null && !cooking && !ready;
+    public bool CanTake => ready && contents != null;
+
+    public bool WantsCue
+    {
+        get
+        {
+            if (CanTake)
+                return true;
+
+            var story = FindAnyObjectByType<StoryFlow>();
+            if (story == null || cooking || ready)
+                return false;
+
+            if (kind == Kind.Microwave)
+                return contents == null && story.CanLoad(kind, "FrozenSausage");
+
+            if (oil == null && story.CanLoad(kind, "SunflowerOil"))
+                return true;
+
+            return contents == null && story.CanLoad(kind, "FrozenPotato");
+        }
+    }
 
     public bool CanAccept(CarriableItem item)
     {
@@ -66,6 +88,21 @@ public class Appliance : MonoBehaviour
             return;
 
         Begin();
+    }
+
+    public CarriableItem Take()
+    {
+        if (!CanTake)
+            return null;
+
+        var item = contents;
+        contents = null;
+        ready = false;
+        cooking = false;
+        var interactable = item.GetComponent<Interactable>();
+        if (interactable != null)
+            interactable.SetAvailable(true);
+        return item;
     }
 
     public void Clear()
@@ -129,11 +166,6 @@ public class Appliance : MonoBehaviour
 
         ready = true;
         story.NoteCooked(contents.name);
-        contents.SetColliders(true);
-        var interactable = contents.GetComponent<Interactable>();
-        if (interactable != null)
-            interactable.SetAvailable(true);
-        SetBlocker(false);
     }
 
     static void Hide(CarriableItem item)
@@ -149,7 +181,8 @@ public class Appliance : MonoBehaviour
 
     void SetBlocker(bool enabled)
     {
-        var blocker = GetComponent<Collider>();
+        var mesh = transform.Find("Mesh");
+        var blocker = mesh != null ? mesh.GetComponent<Collider>() : GetComponent<Collider>();
         if (blocker != null)
             blocker.enabled = enabled;
     }

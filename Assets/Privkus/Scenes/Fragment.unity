@@ -132,7 +132,7 @@ GameObject:
   - component: {fileID: 3140894}
   - component: {fileID: 3140893}
   m_Layer: 0
-  m_Name: Table
+  m_Name: Mesh
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -500,7 +500,7 @@ GameObject:
   - component: {fileID: 24948733}
   - component: {fileID: 24948732}
   m_Layer: 0
-  m_Name: KitchenDoor
+  m_Name: Mesh
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -867,7 +867,7 @@ GameObject:
   - component: {fileID: 39617647}
   - component: {fileID: 39617646}
   m_Layer: 0
-  m_Name: Table
+  m_Name: Mesh
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1087,6 +1087,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 77724457}
+  - component: {fileID: 1584272061}
+  - component: {fileID: 1584272060}
+  - component: {fileID: 1584272059}
   m_Layer: 0
   m_Name: DeepFryer
   m_TagString: Untagged
@@ -1108,6 +1111,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1584272055}
+  - {fileID: 1954812172}
   m_Father: {fileID: 733852350}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &80554907
@@ -1292,7 +1296,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 95270187}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -7.445, y: 1.35, z: 5.098}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -3108,7 +3112,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 325979467}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -8.04, y: 1.105, z: 2.4140005}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -3313,7 +3317,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 336789499}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -8.003001, y: 2.0690002, z: 3.955}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -3670,7 +3674,7 @@ GameObject:
   - component: {fileID: 348579814}
   - component: {fileID: 348579813}
   m_Layer: 0
-  m_Name: Table
+  m_Name: Mesh
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6278,7 +6282,7 @@ GameObject:
   - component: {fileID: 566288311}
   - component: {fileID: 566288310}
   m_Layer: 0
-  m_Name: Fridge
+  m_Name: Mesh
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7798,6 +7802,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 770563691}
+  - component: {fileID: 1348450180}
+  - component: {fileID: 1348450179}
+  - component: {fileID: 1348450178}
   m_Layer: 0
   m_Name: Microwave
   m_TagString: Untagged
@@ -7819,6 +7826,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1348450174}
+  - {fileID: 1851415180}
   m_Father: {fileID: 733852350}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &774653167
@@ -8476,7 +8484,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 901613103}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -7.4900002, y: 1.35, z: 5.4130006}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -10410,7 +10418,7 @@ GameObject:
   - component: {fileID: 1077524594}
   - component: {fileID: 1077524593}
   m_Layer: 0
-  m_Name: Table
+  m_Name: Mesh
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11170,7 +11178,7 @@ Transform:
   m_GameObject: {fileID: 1212357196}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 1.928, y: 0, z: 2.71}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -13511,11 +13519,8 @@ GameObject:
   - component: {fileID: 1348450177}
   - component: {fileID: 1348450176}
   - component: {fileID: 1348450175}
-  - component: {fileID: 1348450180}
-  - component: {fileID: 1348450179}
-  - component: {fileID: 1348450178}
   m_Layer: 0
-  m_Name: Microwave
+  m_Name: Mesh
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13533,8 +13538,7 @@ Transform:
   m_LocalPosition: {x: -3.486, y: 1.086, z: 2.891}
   m_LocalScale: {x: 0.6, y: 0.4, z: 0.4}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1851415180}
+  m_Children: []
   m_Father: {fileID: 770563691}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &1348450175
@@ -13621,7 +13625,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1348450173}
+  m_GameObject: {fileID: 770563690}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 01d48223e404f3646b40fe1443512b04, type: 3}
@@ -13634,7 +13638,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1348450173}
+  m_GameObject: {fileID: 770563690}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b57a853647148cb45ab073f0970c274d, type: 3}
@@ -13649,7 +13653,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1348450173}
+  m_GameObject: {fileID: 770563690}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2af01e19af6870a4393b9044db1aa40b, type: 3}
@@ -14771,7 +14775,7 @@ GameObject:
   - component: {fileID: 1473429153}
   - component: {fileID: 1473429152}
   m_Layer: 0
-  m_Name: Pills
+  m_Name: Mesh
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15929,11 +15933,8 @@ GameObject:
   - component: {fileID: 1584272058}
   - component: {fileID: 1584272057}
   - component: {fileID: 1584272056}
-  - component: {fileID: 1584272061}
-  - component: {fileID: 1584272060}
-  - component: {fileID: 1584272059}
   m_Layer: 0
-  m_Name: Fryer
+  m_Name: Mesh
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15951,8 +15952,7 @@ Transform:
   m_LocalPosition: {x: -4.538, y: 1.086, z: 3.01}
   m_LocalScale: {x: 0.25, y: 0.25, z: 0.25}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1954812172}
+  m_Children: []
   m_Father: {fileID: 77724457}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &1584272056
@@ -16039,7 +16039,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1584272054}
+  m_GameObject: {fileID: 77724456}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 01d48223e404f3646b40fe1443512b04, type: 3}
@@ -16052,7 +16052,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1584272054}
+  m_GameObject: {fileID: 77724456}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b57a853647148cb45ab073f0970c274d, type: 3}
@@ -16067,7 +16067,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1584272054}
+  m_GameObject: {fileID: 77724456}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2af01e19af6870a4393b9044db1aa40b, type: 3}
@@ -16496,7 +16496,7 @@ GameObject:
   - component: {fileID: 1608805005}
   - component: {fileID: 1608805004}
   m_Layer: 0
-  m_Name: Window
+  m_Name: Mesh
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16733,7 +16733,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1625084305}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -0.76400054, y: 0.609, z: 0.7109998}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -18347,7 +18347,7 @@ GameObject:
   - component: {fileID: 1752587369}
   - component: {fileID: 1752587368}
   m_Layer: 0
-  m_Name: Cabinet
+  m_Name: Mesh
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19378,11 +19378,11 @@ Transform:
   m_GameObject: {fileID: 1851415179}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: -3.486, y: 1.354, z: 2.891}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1348450174}
+  m_Father: {fileID: 770563691}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1852637782
 GameObject:
@@ -19642,20 +19642,20 @@ Transform:
   - {fileID: 491980359}
   - {fileID: 1868236633}
   - {fileID: 1625084306}
-  - {fileID: 901613104}
-  - {fileID: 95270188}
   - {fileID: 1887725376}
   - {fileID: 1733431482}
-  - {fileID: 336789500}
   - {fileID: 1139853289}
-  - {fileID: 2081403244}
   - {fileID: 325979468}
   - {fileID: 2073745176}
   - {fileID: 1544921517}
   - {fileID: 1816690681}
-  - {fileID: 1122217321}
-  - {fileID: 1306991423}
   - {fileID: 1292146370}
+  - {fileID: 1306991423}
+  - {fileID: 1122217321}
+  - {fileID: 901613104}
+  - {fileID: 336789500}
+  - {fileID: 95270188}
+  - {fileID: 2081403244}
   m_Father: {fileID: 440974232}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1868236632
@@ -19939,7 +19939,7 @@ GameObject:
   - component: {fileID: 1902568227}
   - component: {fileID: 1902568226}
   m_Layer: 0
-  m_Name: TrashCan
+  m_Name: Mesh
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20562,11 +20562,11 @@ Transform:
   m_GameObject: {fileID: 1954812171}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: -4.538, y: 1.351, z: 3.01}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1584272055}
+  m_Father: {fileID: 77724457}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1970052898
 GameObject:
@@ -20917,7 +20917,7 @@ GameObject:
   - component: {fileID: 2007648441}
   - component: {fileID: 2007648440}
   m_Layer: 0
-  m_Name: Cabinet
+  m_Name: Mesh
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21298,7 +21298,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2046592254}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -4.8799996, y: 1.09, z: 2.7099988}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -21551,7 +21551,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2073745175}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -0.19800076, y: 0.19, z: 5.5400076}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -21644,7 +21644,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2081403243}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: -8.040002, y: 1.145, z: 4.0340004}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -22438,7 +22438,7 @@ GameObject:
   - component: {fileID: 2116452363}
   - component: {fileID: 2116452362}
   m_Layer: 0
-  m_Name: Cabinet
+  m_Name: Mesh
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

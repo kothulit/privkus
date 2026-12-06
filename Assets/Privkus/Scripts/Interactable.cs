@@ -15,6 +15,7 @@ public class Interactable : MonoBehaviour
     private bool hilighted;
     bool available = true;
     bool carried;
+    Appliance appliance;
     ParticleSystem sparks;
     GameObject captionRoot;
 
@@ -46,7 +47,10 @@ public class Interactable : MonoBehaviour
             renderers = TrayRenderers();
         block = new MaterialPropertyBlock();
         hilighted = false;
+        appliance = GetComponent<Appliance>();
         EnsureCue();
+        if (appliance != null && sparks == null)
+            CreateSparks();
     }
 
     Renderer[] TrayRenderers()
@@ -70,6 +74,9 @@ public class Interactable : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (appliance != null)
+            RefreshSparks();
+
         if (sparks != null)
         {
             var bounds = ItemBounds();
@@ -131,6 +138,7 @@ public class Interactable : MonoBehaviour
         var sparkObject = new GameObject("Sparks");
         sparkObject.transform.SetParent(transform, false);
         sparks = sparkObject.AddComponent<ParticleSystem>();
+        sparks.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         var main = sparks.main;
         main.playOnAwake = false;
         main.loop = true;
@@ -214,7 +222,8 @@ public class Interactable : MonoBehaviour
         if (sparks == null)
             return;
 
-        if (available && !carried)
+        var show = appliance != null ? appliance.WantsCue : available && !carried;
+        if (show)
         {
             if (!sparks.isPlaying)
                 sparks.Play();

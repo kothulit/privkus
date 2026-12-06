@@ -162,9 +162,23 @@ public class StoryFlow : MonoBehaviour
     public void NoteCooked(string itemName)
     {
         if (itemName == "FrozenPotato")
+        {
             potatoCooked = true;
+            OpenGarnishPoint("Potato");
+        }
         if (itemName == "Maggots")
+        {
             maggotsCooked = true;
+            OpenGarnishPoint("Maggots");
+        }
+    }
+
+    void OpenGarnishPoint(string slot)
+    {
+        var root = Ingredients();
+        var tray = root != null ? root.Find("Tray") : null;
+        if (tray != null)
+            SetFillingPoint(tray, slot, true);
     }
 
     public void NotifyLoaded(Appliance.Kind kind, CarriableItem item)

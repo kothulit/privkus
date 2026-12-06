@@ -105,7 +105,10 @@ public class PlayerInteractor : MonoBehaviour
                 if (point.Kind == PlaceKind.Tray)
                     NotifyTrayPlaced(placed);
                 else if (appliance != null)
+                {
+                    appliance.Load(placed);
                     NotifyLoaded(appliance, point, placed);
+                }
                 ArmFillingPoint();
             }
             return;
@@ -114,7 +117,17 @@ public class PlayerInteractor : MonoBehaviour
         if (held == null && point != null)
         {
             var appliance = point.GetComponent<Appliance>();
-            if (appliance != null && appliance.CanStart)
+            if (appliance != null && appliance.CanTake)
+            {
+                var taken = appliance.Take();
+                taken.PickUp(holdPoint);
+                held = taken;
+                if (stages != null)
+                    stages.NotifyPickedUp(taken);
+                NotifyOrderAction();
+                ArmFillingPoint();
+            }
+            else if (appliance != null && appliance.CanStart)
             {
                 appliance.StartCooking();
                 NotifyOrderAction();
@@ -216,7 +229,7 @@ public class PlayerInteractor : MonoBehaviour
 
         var appliance = candidate.GetComponent<Appliance>();
         if (held == null)
-            return appliance != null && appliance.CanStart;
+            return appliance != null && (appliance.CanStart || appliance.CanTake);
         if (!point.CanPlace)
             return false;
         if (appliance != null)
