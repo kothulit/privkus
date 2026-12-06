@@ -45,6 +45,12 @@ public class Interactable : MonoBehaviour
         renderers = GetComponentsInChildren<MeshRenderer>();
         if (renderers.Length == 0)
             renderers = TrayRenderers();
+        if (renderers.Length == 0 && transform.parent != null)
+        {
+            var parentRenderer = transform.parent.GetComponent<MeshRenderer>();
+            if (parentRenderer != null)
+                renderers = new[] { parentRenderer };
+        }
         block = new MaterialPropertyBlock();
         hilighted = false;
         appliance = GetComponent<Appliance>();

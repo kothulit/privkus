@@ -12,6 +12,7 @@ public class PlayerInteractor : MonoBehaviour
     CarriableItem held;
     InputAction interact;
     Interactable current;
+    bool suppressDrop;
 
     private void Awake()
     {
@@ -37,7 +38,7 @@ public class PlayerInteractor : MonoBehaviour
         if (held != null && !AimingAtPlacePoint())
         {
             var act = current != null ? current.GetComponent<StoryAct>() : null;
-            if (act == null)
+            if (act == null && !suppressDrop)
             {
                 DropHeld();
                 return;
@@ -51,6 +52,7 @@ public class PlayerInteractor : MonoBehaviour
     void UpdateHighlight()
     {
         Interactable found = null;
+        suppressDrop = false;
         var ray = new Ray(cameraTransform.position, cameraTransform.forward);
         var hits = Physics.RaycastAll(ray, distance);
         var closest = float.PositiveInfinity;
@@ -72,7 +74,11 @@ public class PlayerInteractor : MonoBehaviour
         if (hasHit)
             found = chosen.collider.GetComponentInParent<Interactable>();
         if (found != null && !CanFocus(found))
+        {
+            if (held != null && found.GetComponent<PlacePoint>() != null)
+                suppressDrop = true;
             found = null;
+        }
         SetCurrent(found);
     }
 
@@ -94,7 +100,7 @@ public class PlayerInteractor : MonoBehaviour
         var point = target.GetComponent<PlacePoint>();
         if (held != null && point != null)
         {
-            if (point.CanPlace)
+            if (point.CanPlace && AcceptsHeld(point))
             {
                 var appliance = point.GetComponent<Appliance>();
                 if (appliance != null && !appliance.CanAccept(held))
@@ -208,13 +214,26 @@ public class PlayerInteractor : MonoBehaviour
         ArmFillingPoint();
     }
 
-    bool AimingAtPlacePoint()
+        bool AimingAtPlacePoint()
     {
         if (current == null)
             return false;
 
         var point = current.GetComponent<PlacePoint>();
-        return point != null && point.CanPlace;
+        return point != null && point.CanPlace && AcceptsHeld(point);
+    }
+
+    bool AcceptsHeld(PlacePoint point)
+    {
+        var act = point.GetComponent<StoryAct>();
+        if (act == null || held == null)
+            return act == null;
+
+        if (act.ActId == "serve" || act.ActId == "outside" || act.ActId == "cell-table")
+            return held.name == "Tray";
+        if (act.ActId == "socket")
+            return held.name == "Crystal";
+        return true;
     }
 
     void NotifyTrayPlaced(CarriableItem item)
@@ -297,7 +316,7 @@ public class PlayerInteractor : MonoBehaviour
                 return true;
             return appliance != null && (appliance.CanStart || appliance.CanTake);
         }
-        if (!point.CanPlace)
+        if (!point.CanPlace || !AcceptsHeld(point))
             return false;
         if (appliance != null)
             return appliance.CanAccept(held);
